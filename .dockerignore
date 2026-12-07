@@ -1,0 +1,7 @@
+.git
+docs
+**/node_modules
+**/target
+frontend/dist
+frontend/.angular
+.env

@@ -4,7 +4,9 @@ import { Router } from '@angular/router';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
+import { Api } from '../../core/api';
 import { AuthService } from '../../core/auth.service';
+import { InstanceInfo } from '../../core/models';
 import { problemOf } from '../../core/notify';
 import { Brand } from '../../shared/brand';
 
@@ -31,6 +33,7 @@ export class Login {
   readonly expired = input<string>();
 
   protected readonly busy = signal(false);
+  protected readonly info = signal<InstanceInfo | null>(null);
   protected readonly error = signal<string | null>(null);
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
@@ -42,6 +45,10 @@ export class Login {
     { email: 'nadia@quaydesk.test', name: 'Nadia Brennan', role: 'Support lead', note: 'Sees everything, imports, runs jobs' },
     { email: 'tomasz@quaydesk.test', name: 'Tomasz Wiley', role: 'Agent', note: 'Works the queue, edits own tickets' },
   ];
+
+  constructor() {
+    inject(Api).info().subscribe({ next: (i) => this.info.set(i), error: () => this.info.set(null) });
+  }
 
   protected useDemo(account: DemoAccount): void {
     this.form.setValue({ email: account.email, password: 'demo1234' });

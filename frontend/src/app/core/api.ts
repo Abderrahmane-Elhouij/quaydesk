@@ -6,6 +6,7 @@ import {
   Dashboard,
   DirectoryEntry,
   ImportReport,
+  InstanceInfo,
   Job,
   JobRun,
   NewTicket,
@@ -23,6 +24,11 @@ import {
 @Injectable({ providedIn: 'root' })
 export class Api {
   private readonly http = inject(HttpClient);
+
+  /** Public, works before sign-in. */
+  info(): Observable<InstanceInfo> {
+    return this.http.get<InstanceInfo>('/api/info');
+  }
 
   // --- tickets
   tickets(query: TicketQuery): Observable<Page<TicketSummary>> {

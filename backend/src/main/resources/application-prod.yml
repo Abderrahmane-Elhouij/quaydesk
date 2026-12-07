@@ -1,0 +1,24 @@
+# Profile for the public deployment (the root Dockerfile turns it on).
+# No fallbacks for secrets here: the app refuses to start unless the host provides them,
+# either as DATABASE_URL (postgresql://user:password@host/db) or as DB_URL, DB_USER and DB_PASSWORD.
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+
+server:
+  tomcat:
+    threads:
+      max: 30
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+  demo:
+    seed: true
+    reset-on-start: ${DEMO_RESET_ON_START:true}
+    reset-cron: ${DEMO_RESET_CRON:0 0 3 * * *}
+    protected-accounts: nadia@quaydesk.test,tomasz@quaydesk.test

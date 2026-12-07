@@ -6,6 +6,7 @@ import java.util.Map;
 
 import app.quaydesk.auth.AuthUser;
 import app.quaydesk.common.BusinessRuleException;
+import app.quaydesk.config.AppProperties;
 import app.quaydesk.common.NotFoundException;
 import app.quaydesk.ticket.TicketService;
 import app.quaydesk.user.UserDtos.CreateUserRequest;
@@ -26,14 +27,16 @@ public class UserService {
     private final TicketService tickets;
     private final JdbcTemplate jdbc;
     private final Clock clock;
+    private final AppProperties.Demo demo;
 
     public UserService(UserRepository users, PasswordEncoder passwordEncoder, TicketService tickets,
-            JdbcTemplate jdbc, Clock clock) {
+            JdbcTemplate jdbc, Clock clock, AppProperties props) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.tickets = tickets;
         this.jdbc = jdbc;
         this.clock = clock;
+        this.demo = props.demo();
     }
 
     @Transactional(readOnly = true)
@@ -68,6 +71,10 @@ public class UserService {
         if (user.getId().equals(actor.id())) {
             throw new BusinessRuleException("You cannot change your own role or deactivate yourself");
         }
+        if (demo.isProtected(user.getEmail())) {
+            throw new BusinessRuleException(user.getFullName() + " is one of the shared demo sign-ins, so it stays as it is. "
+                    + "Add a person to try role changes and deactivation.");
+        }
         int released = 0;
         if (request.role() != null) {
             user.setRole(request.role());
@@ -96,8 +103,8 @@ public class UserService {
         });
     }
 
-    private static UserView toView(AppUser u, long openTickets) {
+    private UserView toView(AppUser u, long openTickets) {
         return new UserView(u.getId(), u.getEmail(), u.getFullName(), u.getRole(), u.isActive(),
-                u.getCreatedAt(), openTickets);
+                u.getCreatedAt(), openTickets, demo.isProtected(u.getEmail()));
     }
 }

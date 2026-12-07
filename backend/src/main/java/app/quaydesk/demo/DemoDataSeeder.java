@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
+import app.quaydesk.config.AppProperties;
 import app.quaydesk.customer.Customer;
 import app.quaydesk.customer.CustomerRepository;
 import app.quaydesk.customer.Tier;
@@ -63,27 +64,46 @@ public class DemoDataSeeder implements ApplicationRunner {
     private final PasswordEncoder passwordEncoder;
     private final TransactionTemplate tx;
     private final Clock clock;
+    private final boolean resetOnStart;
     private final Map<Category, Deque<Issue>> decks = new EnumMap<>(Category.class);
 
     public DemoDataSeeder(UserRepository users, CustomerRepository customers, JdbcTemplate jdbc,
-            PasswordEncoder passwordEncoder, TransactionTemplate tx, Clock clock) {
+            PasswordEncoder passwordEncoder, TransactionTemplate tx, Clock clock, AppProperties props) {
         this.users = users;
         this.customers = customers;
         this.jdbc = jdbc;
         this.passwordEncoder = passwordEncoder;
         this.tx = tx;
         this.clock = clock;
+        this.resetOnStart = props.demo().resetOnStart();
     }
 
     @Override
     public void run(ApplicationArguments args) {
-        if (users.count() > 0) {
+        long started = System.currentTimeMillis();
+        int tickets;
+        if (resetOnStart) {
+            // Public demo: every start begins from a clean slate, with dates relative to today.
+            jdbc.execute("truncate table job_run restart identity");
+            tickets = reset();
+        } else if (users.count() == 0) {
+            tickets = tx.execute(status -> seed());
+        } else {
             log.info("Demo data: database already has users, nothing to seed");
             return;
         }
-        long started = System.currentTimeMillis();
-        int tickets = tx.execute(status -> seed());
         log.info("Demo data: seeded {} tickets in {} ms", tickets, System.currentTimeMillis() - started);
+    }
+
+    /**
+     * Wipes tickets, customers and people and generates them again, in one transaction.
+     * Job history and locks are kept. Used on start-up of the public demo and by the nightly reset job.
+     */
+    public int reset() {
+        return tx.execute(status -> {
+            jdbc.execute("truncate table ticket_activity, ticket, daily_stats, customer, app_user restart identity cascade");
+            return seed();
+        });
     }
 
     // ------------------------------------------------------------------ model used while generating
@@ -117,6 +137,7 @@ public class DemoDataSeeder implements ApplicationRunner {
     // ------------------------------------------------------------------ generation
 
     private int seed() {
+        decks.clear();
         Random rnd = new Random(20_261_207L);
         Instant now = clock.instant().truncatedTo(ChronoUnit.MINUTES);
         String hash = passwordEncoder.encode(DemoCatalog.DEMO_PASSWORD);

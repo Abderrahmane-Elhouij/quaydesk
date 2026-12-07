@@ -12,9 +12,12 @@ public final class UserDtos {
     private UserDtos() {
     }
 
-    /** Full row for the Team page (admins only). */
+    /**
+     * Full row for the Team page (admins only). {@code protectedAccount} marks the shared demo sign-ins
+     * of a public demo, which cannot be deactivated or have their role changed.
+     */
     public record UserView(Long id, String email, String fullName, Role role, boolean active,
-            Instant createdAt, long openTickets) {
+            Instant createdAt, long openTickets, boolean protectedAccount) {
     }
 
     /** Minimal entry for pickers and filters, visible to everyone signed in. */

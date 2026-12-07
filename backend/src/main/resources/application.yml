@@ -25,7 +25,7 @@ spring:
         max-page-size: 100
 
 server:
-  port: 8080
+  port: ${PORT:8080}
   error:
     include-message: always
 
@@ -62,6 +62,11 @@ app:
   demo:
     # Fills an empty database with invented users, customers and about four months of tickets.
     seed: ${DEMO_SEED:true}
+    # Public demo only: wipe and regenerate the data on every start and/or on a schedule.
+    reset-on-start: ${DEMO_RESET_ON_START:false}
+    reset-cron: ${DEMO_RESET_CRON:}
+    # Comma-separated sign-ins that cannot be deactivated or have their role changed.
+    protected-accounts: ${DEMO_PROTECTED_ACCOUNTS:}
   jobs:
     scheduling-enabled: ${JOBS_ENABLED:true}
     run-on-startup: ${JOBS_ENABLED:true}

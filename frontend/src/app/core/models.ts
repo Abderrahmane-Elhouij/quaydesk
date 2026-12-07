@@ -131,6 +131,14 @@ export interface TeamMember {
   active: boolean;
   createdAt: string;
   openTickets: number;
+  /** One of the shared sign-ins of the public demo: role and status cannot be changed. */
+  protectedAccount: boolean;
+}
+
+export interface InstanceInfo {
+  publicDemo: boolean;
+  resetsOnRestart: boolean;
+  resetsOnSchedule: boolean;
 }
 
 export interface DayStats {

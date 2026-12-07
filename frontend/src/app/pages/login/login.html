@@ -40,5 +40,11 @@
     </div>
   </section>
 
-  <p class="footnote faint">All companies, people and tickets in this demo are invented.</p>
+  <p class="footnote faint">
+    All companies, people and tickets in this demo are invented.
+    @if (info()?.publicDemo) {
+      <br />This is a shared public demo, so other visitors may be in it too. Everything goes back to the
+      starting state when the app restarts and every night.
+    }
+  </p>
 </div>

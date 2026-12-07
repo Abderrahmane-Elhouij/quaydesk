@@ -113,10 +113,32 @@ cd backend
 ./mvnw verify
 ```
 
-22 tests. Unit tests cover the ticket rules (status transitions, deadlines, the "close to deadline" window,
-ticket numbers). Integration tests run the whole API against a real PostgreSQL started by
-[Testcontainers](https://testcontainers.com/): what each role may and may not do, server-side filtering and
-sorting, the CSV report, the SLA monitor, and the dashboard numbers matching their lists. Docker must be running.
+27 tests. Unit tests cover the ticket rules (status transitions, deadlines, the "close to deadline" window,
+ticket numbers) and reading a `DATABASE_URL`. Integration tests run the whole API against a real PostgreSQL
+started by [Testcontainers](https://testcontainers.com/): what each role may and may not do, server-side
+filtering and sorting, the CSV report, the SLA monitor, the dashboard numbers matching their lists, and the
+public-demo safeguards. Docker must be running.
+
+## Deploying a public demo
+
+The root `Dockerfile` builds one container: the Angular app is bundled into the Spring Boot jar, so a
+single web service is enough. `render.yaml` describes it for [Render](https://render.com) (free web
+service); the database can be any PostgreSQL, for example a free [Neon](https://neon.tech) project.
+
+1. Create the PostgreSQL database and copy its connection string (`postgresql://user:password@host/db?sslmode=require`).
+2. In Render choose *New > Blueprint*, pick this repository, and paste the connection string as `DATABASE_URL`.
+   Render generates `JWT_SECRET` itself.
+
+The image runs with the `prod` profile, which has no fallback values: without a database and a JWT secret
+from the host it does not start. It also turns on public-demo mode:
+
+- the demo data is regenerated on every start and every night at 03:00 UTC (the *Demo reset* job), so dates
+  stay current and whatever visitors change is undone;
+- the two demo sign-ins cannot be deactivated or have their role changed, so nobody can lock others out;
+- the sign-in page says that it is a shared demo.
+
+On Render's free plan the service sleeps after 15 minutes without traffic; the first request after that
+takes about a minute.
 
 ## Local development
 

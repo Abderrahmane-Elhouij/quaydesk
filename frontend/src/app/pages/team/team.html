@@ -32,7 +32,7 @@
             </div>
           </td>
           <td>
-            @if (isMe(m) || !m.active) {
+            @if (isMe(m) || !m.active || m.protectedAccount) {
               <span class="role-text">{{ role(m.role) }}</span>
             } @else {
               <p-select [options]="roleOptions" optionLabel="label" optionValue="value" [ngModel]="m.role"
@@ -45,6 +45,9 @@
           <td class="right">
             @if (isMe(m)) {
               <span class="faint small" pTooltip="Ask another lead to change your account" tooltipPosition="left">Your account</span>
+            } @else if (m.protectedAccount) {
+              <span class="faint small" pTooltip="Shared demo sign-in. Add a person to try role changes and deactivation."
+                    tooltipPosition="left">Demo sign-in</span>
             } @else if (m.active) {
               <p-button label="Deactivate" size="small" severity="secondary" [text]="true"
                         [loading]="changing() === m.id" (onClick)="toggleActive(m)" />
