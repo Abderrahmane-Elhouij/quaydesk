@@ -16,13 +16,16 @@ public record AppProperties(Jwt jwt, Cors cors, Demo demo, Jobs jobs) {
 
     /**
      * @param seed              fill an empty database with demo data
-     * @param resetOnStart      wipe and regenerate the demo data on every start (public demo)
+     * @param resetOnStart      at start-up, regenerate the demo data once it is older than {@code keepFor}
+     * @param keepFor           how long generated demo data is reused across restarts
      * @param resetCron         when set, a "Demo reset" job regenerates the data on this schedule
      * @param protectedAccounts sign-ins that visitors of a public demo must not be able to break
      */
-    public record Demo(boolean seed, boolean resetOnStart, String resetCron, List<String> protectedAccounts) {
+    public record Demo(boolean seed, boolean resetOnStart, Duration keepFor, String resetCron,
+            List<String> protectedAccounts) {
 
         public Demo {
+            keepFor = keepFor == null ? Duration.ofHours(12) : keepFor;
             resetCron = resetCron == null ? "" : resetCron.trim();
             protectedAccounts = protectedAccounts == null ? List.of()
                     : protectedAccounts.stream().map(String::trim).filter(s -> !s.isEmpty()).map(String::toLowerCase).toList();

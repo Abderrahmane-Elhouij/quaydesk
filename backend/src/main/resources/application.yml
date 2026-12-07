@@ -62,8 +62,9 @@ app:
   demo:
     # Fills an empty database with invented users, customers and about four months of tickets.
     seed: ${DEMO_SEED:true}
-    # Public demo only: wipe and regenerate the data on every start and/or on a schedule.
+    # Public demo only: regenerate the data at start-up once it is older than keep-for, and/or on a schedule.
     reset-on-start: ${DEMO_RESET_ON_START:false}
+    keep-for: ${DEMO_KEEP_FOR:12h}
     reset-cron: ${DEMO_RESET_CRON:}
     # Comma-separated sign-ins that cannot be deactivated or have their role changed.
     protected-accounts: ${DEMO_PROTECTED_ACCOUNTS:}

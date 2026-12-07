@@ -71,9 +71,10 @@ public class SecurityConfig {
 
     @Bean
     SecretKey jwtSigningKey(AppProperties props) {
-        byte[] secret = props.jwt().secret().getBytes(StandardCharsets.UTF_8);
-        if (secret.length < 32) {
-            throw new IllegalStateException("app.jwt.secret must be at least 32 bytes for HS256");
+        String configured = props.jwt().secret();
+        byte[] secret = configured == null ? new byte[0] : configured.getBytes(StandardCharsets.UTF_8);
+        if (configured == null || configured.startsWith("${") || secret.length < 32) {
+            throw new IllegalStateException("JWT_SECRET is missing or shorter than 32 characters");
         }
         return new SecretKeySpec(secret, "HmacSHA256");
     }

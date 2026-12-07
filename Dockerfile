@@ -20,11 +20,16 @@ RUN mvn -B -q package -DskipTests
 FROM eclipse-temurin:21-jre-alpine
 RUN addgroup -S app && adduser -S app -G app
 WORKDIR /app
-COPY --from=api /src/target/quaydesk-api-*.jar app.jar
-USER app
 # Sized for a 512 MB instance with a small CPU share: serial GC, small thread stacks,
 # and C1 only, which starts noticeably faster on a slow CPU.
-ENV SPRING_PROFILES_ACTIVE=prod \
-    JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=60 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1"
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=60 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1"
+COPY --from=api /src/target/quaydesk-api-*.jar quaydesk.jar
+# Class data sharing: a training run (no database, see application-cds.yml) records the classes the app
+# loads into quaydesk.jsa, which makes later start-ups load them much faster.
+RUN java -Djarmode=tools -jar quaydesk.jar extract --destination app && rm quaydesk.jar \
+ && java -XX:ArchiveClassesAtExit=app/quaydesk.jsa -Dspring.context.exit=onRefresh -Dspring.profiles.active=cds \
+         -jar app/quaydesk.jar
+USER app
+ENV SPRING_PROFILES_ACTIVE=prod
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-XX:SharedArchiveFile=app/quaydesk.jsa", "-jar", "app/quaydesk.jar"]

@@ -65,6 +65,7 @@ public class DemoDataSeeder implements ApplicationRunner {
     private final TransactionTemplate tx;
     private final Clock clock;
     private final boolean resetOnStart;
+    private final Duration keepFor;
     private final Map<Category, Deque<Issue>> decks = new EnumMap<>(Category.class);
 
     public DemoDataSeeder(UserRepository users, CustomerRepository customers, JdbcTemplate jdbc,
@@ -76,16 +77,20 @@ public class DemoDataSeeder implements ApplicationRunner {
         this.tx = tx;
         this.clock = clock;
         this.resetOnStart = props.demo().resetOnStart();
+        this.keepFor = props.demo().keepFor();
     }
 
     @Override
     public void run(ApplicationArguments args) {
         long started = System.currentTimeMillis();
         int tickets;
-        if (resetOnStart) {
-            // Public demo: every start begins from a clean slate, with dates relative to today.
+        if (resetOnStart && isStale()) {
+            // Public demo: start from a clean slate with dates relative to today.
             jdbc.execute("truncate table job_run restart identity");
             tickets = reset();
+        } else if (resetOnStart) {
+            log.info("Demo data: generated less than {} ago, keeping it", keepFor);
+            return;
         } else if (users.count() == 0) {
             tickets = tx.execute(status -> seed());
         } else {
@@ -102,8 +107,18 @@ public class DemoDataSeeder implements ApplicationRunner {
     public int reset() {
         return tx.execute(status -> {
             jdbc.execute("truncate table ticket_activity, ticket, daily_stats, customer, app_user restart identity cascade");
-            return seed();
+            int tickets = seed();
+            jdbc.update("""
+                    insert into demo_state (id, seeded_at) values (1, ?)
+                    on conflict (id) do update set seeded_at = excluded.seeded_at
+                    """, Timestamp.from(clock.instant()));
+            return tickets;
         });
+    }
+
+    private boolean isStale() {
+        List<Timestamp> seededAt = jdbc.queryForList("select seeded_at from demo_state where id = 1", Timestamp.class);
+        return seededAt.isEmpty() || seededAt.getFirst().toInstant().isBefore(clock.instant().minus(keepFor));
     }
 
     // ------------------------------------------------------------------ model used while generating

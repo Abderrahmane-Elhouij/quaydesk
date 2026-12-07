@@ -8,6 +8,10 @@ spring:
     password: ${DB_PASSWORD}
     hikari:
       maximum-pool-size: 5
+  jpa:
+    # Flyway owns the schema; skipping Hibernate's validation saves time on a small CPU.
+    hibernate:
+      ddl-auto: none
 
 server:
   tomcat:
@@ -20,5 +24,6 @@ app:
   demo:
     seed: true
     reset-on-start: ${DEMO_RESET_ON_START:true}
+    keep-for: ${DEMO_KEEP_FOR:12h}
     reset-cron: ${DEMO_RESET_CRON:0 0 3 * * *}
     protected-accounts: nadia@quaydesk.test,tomasz@quaydesk.test

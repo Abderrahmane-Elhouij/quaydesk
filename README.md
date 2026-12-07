@@ -132,13 +132,14 @@ service); the database can be any PostgreSQL, for example a free [Neon](https://
 The image runs with the `prod` profile, which has no fallback values: without a database and a JWT secret
 from the host it does not start. It also turns on public-demo mode:
 
-- the demo data is regenerated on every start and every night at 03:00 UTC (the *Demo reset* job), so dates
-  stay current and whatever visitors change is undone;
+- the demo data is regenerated at start-up once it is more than 12 hours old, and every night at 03:00 UTC
+  (the *Demo reset* job), so dates stay current and whatever visitors change is undone;
 - the two demo sign-ins cannot be deactivated or have their role changed, so nobody can lock others out;
 - the sign-in page says that it is a shared demo.
 
-On Render's free plan the service sleeps after 15 minutes without traffic; the first request after that
-takes about a minute.
+On Render's free plan the service sleeps after 15 minutes without traffic, and the first request after that
+waits for it to start again. The image is tuned for that small instance: a class-data-sharing archive built
+during the image build, serial GC and C1-only compilation.
 
 ## Local development
 

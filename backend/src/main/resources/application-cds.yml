@@ -1,0 +1,28 @@
+# Used only while building the image: a short training run with no database, so the JVM can record
+# which classes the app loads and start faster later (class data sharing). Nothing here is used at runtime.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/none
+    username: none
+    password: none
+    hikari:
+      initialization-fail-timeout: -1
+  flyway:
+    enabled: false
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        boot:
+          allow_jdbc_metadata_access: false
+
+app:
+  jwt:
+    secret: cds-training-run-only-not-used-anywhere-0123456789
+  demo:
+    seed: false
+  jobs:
+    scheduling-enabled: false
+    run-on-startup: false
