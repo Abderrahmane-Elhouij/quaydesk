@@ -1,0 +1,99 @@
+.who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  strong {
+    display: inline;
+  }
+
+  .email {
+    display: block;
+    font-size: var(--qd-text-sm);
+  }
+}
+
+.you {
+  margin-left: 8px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--qd-harbor-soft);
+  color: var(--qd-harbor);
+  font-size: var(--qd-text-xs);
+  font-weight: 650;
+}
+
+.inactive {
+  td {
+    color: var(--qd-ink-faint);
+  }
+
+  strong {
+    color: var(--qd-ink-muted);
+  }
+}
+
+.state {
+  font-size: var(--qd-text-sm);
+  color: var(--qd-ink-faint);
+  margin-right: 6px;
+}
+
+.role-text {
+  padding-left: 2px;
+}
+
+.small {
+  font-size: var(--qd-text-sm);
+}
+
+.right {
+  text-align: right;
+}
+
+.w-role {
+  width: 190px;
+}
+
+.w-num {
+  width: 130px;
+}
+
+.w-date {
+  width: 150px;
+}
+
+.w-action {
+  width: 230px;
+}
+
+.add-form {
+  display: grid;
+  gap: 14px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+
+  label {
+    font-weight: 600;
+    font-size: var(--qd-text-sm);
+  }
+}
+
+.error {
+  color: var(--qd-bad);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+:host ::ng-deep .team-table .p-datatable-tbody > tr > td {
+  border-color: var(--qd-line-soft);
+}

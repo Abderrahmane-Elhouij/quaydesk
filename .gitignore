@@ -1,0 +1,12 @@
+# build output
+backend/target/
+frontend/dist/
+frontend/.angular/
+frontend/node_modules/
+
+# local settings
+.env
+.idea/
+*.iml
+.vscode/
+.DS_Store

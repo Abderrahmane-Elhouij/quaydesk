@@ -1,0 +1,94 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Team</h1>
+      <p class="lede">{{ activeCount() }} people can sign in. Leads manage the team, import tickets and run jobs; agents work the queue.</p>
+    </div>
+    <div class="actions">
+      <p-button label="Add a person" icon="pi pi-user-plus" (onClick)="openAdd()" />
+    </div>
+  </header>
+
+  <section class="panel">
+    <p-table [value]="members()" [loading]="loading()" styleClass="team-table" [tableStyle]="{ 'min-width': '820px' }">
+      <ng-template #header>
+        <tr>
+          <th scope="col">Person</th>
+          <th scope="col" class="w-role">Role</th>
+          <th scope="col" class="right w-num">Open tickets</th>
+          <th scope="col" class="w-date">Joined</th>
+          <th scope="col" class="w-action"><span class="sr-only">Actions</span></th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-m>
+        <tr [class.inactive]="!m.active">
+          <td>
+            <div class="who">
+              <qd-person [name]="m.fullName" [showName]="false" />
+              <div>
+                <strong>{{ m.fullName }}</strong>@if (isMe(m)) {<span class="you">you</span>}
+                <span class="muted email">{{ m.email }}</span>
+              </div>
+            </div>
+          </td>
+          <td>
+            @if (isMe(m) || !m.active) {
+              <span class="role-text">{{ role(m.role) }}</span>
+            } @else {
+              <p-select [options]="roleOptions" optionLabel="label" optionValue="value" [ngModel]="m.role"
+                        [ngModelOptions]="{ standalone: true }" (ngModelChange)="changeRole(m, $event)"
+                        [disabled]="changing() === m.id" size="small" [ariaLabel]="'Role of ' + m.fullName" />
+            }
+          </td>
+          <td class="right num">{{ m.openTickets }}</td>
+          <td class="muted num">{{ joined(m.createdAt) }}</td>
+          <td class="right">
+            @if (isMe(m)) {
+              <span class="faint small" pTooltip="Ask another lead to change your account" tooltipPosition="left">Your account</span>
+            } @else if (m.active) {
+              <p-button label="Deactivate" size="small" severity="secondary" [text]="true"
+                        [loading]="changing() === m.id" (onClick)="toggleActive(m)" />
+            } @else {
+              <span class="state">Deactivated</span>
+              <p-button label="Reactivate" size="small" severity="secondary" [text]="true"
+                        [loading]="changing() === m.id" (onClick)="toggleActive(m)" />
+            }
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </section>
+</div>
+
+<p-confirmdialog [style]="{ width: '440px' }" />
+
+<p-dialog header="Add a person" [(visible)]="adding" [modal]="true" [style]="{ width: '460px' }"
+          [breakpoints]="{ '520px': '96vw' }" [draggable]="false">
+  <form [formGroup]="form" (ngSubmit)="add()" id="add-person" class="add-form" novalidate>
+    <div class="field">
+      <label for="p-name">Full name</label>
+      <input pInputText id="p-name" formControlName="fullName" autocomplete="off" fluid />
+      @if (invalid('fullName')) { <small class="error">Enter a name.</small> }
+    </div>
+    <div class="field">
+      <label for="p-email">Work email</label>
+      <input pInputText id="p-email" type="email" formControlName="email" autocomplete="off" fluid />
+      @if (invalid('email')) { <small class="error">Enter a valid email address.</small> }
+    </div>
+    <div class="field">
+      <label for="p-role">Role</label>
+      <p-select inputId="p-role" formControlName="role" [options]="roleOptions" optionLabel="label"
+                optionValue="value" appendTo="body" fluid />
+    </div>
+    <div class="field">
+      <label for="p-password">First password</label>
+      <input pInputText id="p-password" type="password" formControlName="password" autocomplete="new-password" fluid />
+      @if (invalid('password')) { <small class="error">Use at least 8 characters.</small> }
+      @else { <small class="faint">Share it with them directly. There is no email in this demo.</small> }
+    </div>
+  </form>
+  <ng-template #footer>
+    <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="adding.set(false)" />
+    <p-button label="Add person" [loading]="saving()" (onClick)="add()" />
+  </ng-template>
+</p-dialog>

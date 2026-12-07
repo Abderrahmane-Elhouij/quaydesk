@@ -1,0 +1,136 @@
+.views {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+
+  button {
+    border: 1px solid transparent;
+    background: none;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 600;
+    color: var(--qd-ink-muted);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--qd-ink);
+      background: rgba(31, 86, 115, 0.06);
+    }
+
+    &.on {
+      background: var(--qd-paper);
+      border-color: var(--qd-line);
+      color: var(--qd-harbor);
+    }
+  }
+}
+
+.list {
+  overflow: hidden;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--qd-line-soft);
+
+  .search {
+    flex: 1 1 280px;
+
+    input {
+      width: 100%;
+    }
+  }
+
+  p-multiselect,
+  p-select {
+    min-width: 136px;
+  }
+
+  p-datepicker {
+    width: 172px;
+  }
+}
+
+.result-line {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  padding: 10px 18px 6px;
+  font-size: var(--qd-text-sm);
+  color: var(--qd-ink-muted);
+}
+
+.ticket {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 10px;
+  row-gap: 1px;
+  min-width: 0;
+
+  .subject {
+    font-weight: 600;
+    color: var(--qd-ink);
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 46ch;
+
+    &:hover {
+      color: var(--qd-harbor);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+  }
+
+  .customer {
+    grid-column: 2;
+    font-size: var(--qd-text-sm);
+    color: var(--qd-ink-muted);
+  }
+}
+
+.row {
+  cursor: pointer;
+}
+
+.w-priority {
+  width: 120px;
+}
+
+.w-status {
+  width: 110px;
+}
+
+.w-person {
+  width: 180px;
+}
+
+.w-sla {
+  width: 200px;
+}
+
+.w-created {
+  width: 120px;
+}
+
+:host ::ng-deep .tickets-table {
+  .p-datatable-tbody > tr > td {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    border-color: var(--qd-line-soft);
+  }
+
+  .p-datatable-thead > tr > th {
+    border-color: var(--qd-line);
+  }
+
+  .p-paginator {
+    border-top: 1px solid var(--qd-line-soft);
+  }
+}

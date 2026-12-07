@@ -1,0 +1,71 @@
+spring:
+  application:
+    name: quaydesk-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/quaydesk}
+    username: ${DB_USER:quaydesk}
+    password: ${DB_PASSWORD:quaydesk}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 2MB
+  jackson:
+    default-property-inclusion: non_null
+  data:
+    web:
+      pageable:
+        max-page-size: 100
+
+server:
+  port: 8080
+  error:
+    include-message: always
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  api-docs:
+    path: /api/docs
+  swagger-ui:
+    path: /api/swagger-ui.html
+    operations-sorter: alpha
+    tags-sorter: alpha
+
+app:
+  jwt:
+    # Must be at least 32 characters. Override with JWT_SECRET outside local development.
+    secret: ${JWT_SECRET:local-dev-secret-change-me-0123456789abcdef}
+    ttl: 8h
+  cors:
+    # Only needed when the web app is served from another origin, e.g. https://app.example.com
+    allowed-origins: ${CORS_ORIGINS:}
+  first-lead:
+    # Used only when the database has no users (demo data off): creates the first support lead.
+    email: ${FIRST_LEAD_EMAIL:}
+    password: ${FIRST_LEAD_PASSWORD:}
+  demo:
+    # Fills an empty database with invented users, customers and about four months of tickets.
+    seed: ${DEMO_SEED:true}
+  jobs:
+    scheduling-enabled: ${JOBS_ENABLED:true}
+    run-on-startup: ${JOBS_ENABLED:true}
+    sla-monitor-cron: "0 */5 * * * *"
+    daily-stats-cron: "0 10 0 * * *"
+    auto-close-cron: "0 30 1 * * *"
+    auto-close-after: 7d

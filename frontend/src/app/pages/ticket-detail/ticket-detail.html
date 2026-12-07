@@ -1,0 +1,168 @@
+<div class="page">
+  <a routerLink="/tickets" class="back"><i class="pi pi-chevron-left" aria-hidden="true"></i>Tickets</a>
+
+  @if (ticket(); as t) {
+    <header class="head">
+      <div class="title">
+        <p class="meta">
+          <span class="ref">{{ t.reference }}</span>
+          <qd-status [status]="t.status" />
+          <span class="muted">{{ categoryLabel[t.category] }}</span>
+        </p>
+        <h1>{{ t.subject }}</h1>
+        <p class="muted">
+          From <strong class="customer">{{ t.customer.name }}</strong>
+          by {{ channelLabel[t.channel].toLowerCase() }}, {{ ago(t.createdAt) }}
+        </p>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="main">
+        <section class="panel">
+          <div class="panel-head"><h2>What the customer wrote</h2></div>
+          <div class="panel-body description">
+            @if (t.description) {
+              <p>{{ t.description }}</p>
+            } @else {
+              <p class="faint">No details were given.</p>
+            }
+          </div>
+        </section>
+
+        <section class="panel activity">
+          <div class="panel-head">
+            <h2>Activity</h2>
+            <span class="hint">Newest first</span>
+          </div>
+          <div class="panel-body">
+            @if (t.permissions.canComment) {
+              <form class="composer" (ngSubmit)="addNote()">
+                <label for="note" class="sr-only">Internal note</label>
+                <textarea pTextarea id="note" name="note" [(ngModel)]="note" rows="3" [autoResize]="true"
+                          placeholder="Add an internal note for the team" maxlength="2000"></textarea>
+                <div class="composer-actions">
+                  <span class="faint">Notes are internal. The customer does not see them.</span>
+                  <p-button type="submit" label="Add note" size="small" [disabled]="!note.trim()"
+                            [loading]="busy() === 'note'" />
+                </div>
+              </form>
+            }
+
+            <ol class="timeline">
+              @for (a of t.activity; track a.id) {
+                <li [class]="'t-' + a.type.toLowerCase()" [class.note]="isNote(a)">
+                  <span class="icon"><i [class]="activityIcon[a.type]" aria-hidden="true"></i></span>
+                  <div class="entry">
+                    <p class="line">
+                      <strong>{{ a.author?.name ?? 'System' }}</strong>
+                      <span class="faint when" [title]="when(a.createdAt)">{{ ago(a.createdAt) }}</span>
+                    </p>
+                    <p class="message">{{ a.message }}</p>
+                  </div>
+                </li>
+              }
+            </ol>
+          </div>
+        </section>
+      </div>
+
+      <aside class="side">
+        <section class="panel">
+          <div class="panel-body">
+            <h2 class="label">Deadline</h2>
+            <qd-sla size="large" [createdAt]="t.createdAt" [dueAt]="t.dueAt" [resolvedAt]="t.resolvedAt"
+                    [priority]="t.priority" [state]="t.slaState" />
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-body props">
+            <div class="prop">
+              <label for="status">Status</label>
+              <p-select inputId="status" [options]="statusOptions()" optionLabel="label" optionValue="value"
+                        [ngModel]="t.status" (ngModelChange)="changeStatus($event)"
+                        [disabled]="!t.permissions.canEdit || busy() === 'status'" fluid />
+            </div>
+            <div class="prop">
+              <label for="priority">Priority</label>
+              <p-select inputId="priority" [options]="priorityOptions" optionLabel="label" optionValue="value"
+                        [ngModel]="t.priority" (ngModelChange)="changePriority($event)"
+                        [disabled]="!t.permissions.canEdit || busy() === 'priority'" fluid>
+                <ng-template #selectedItem let-option>
+                  <qd-priority [priority]="option.value" />
+                </ng-template>
+                <ng-template #item let-option>
+                  <qd-priority [priority]="option.value" />
+                </ng-template>
+              </p-select>
+            </div>
+
+            <div class="prop">
+              <span class="prop-label">Assignee</span>
+              <qd-person [name]="t.assignee?.name" />
+              <div class="assign-actions">
+                @if (t.permissions.canClaim) {
+                  <p-button label="Pick it up" icon="pi pi-user-plus" size="small" [loading]="busy() === 'assign'"
+                            (onClick)="pickUp()" />
+                }
+                @if (t.permissions.canRelease) {
+                  <p-button label="Put back in queue" size="small" severity="secondary" [outlined]="true"
+                            [loading]="busy() === 'assign'" (onClick)="release()" />
+                }
+              </div>
+              @if (t.permissions.canReassign) {
+                <p-select [options]="reassignOptions()" optionLabel="fullName" optionValue="id"
+                          placeholder="Reassign to…" [filter]="true" filterBy="fullName" [ngModel]="null"
+                          (ngModelChange)="reassign($event)" ariaLabel="Reassign to" fluid
+                          [disabled]="busy() === 'assign'" />
+              }
+            </div>
+
+            @if (!t.permissions.canEdit && t.status !== 'CLOSED') {
+              <p class="why faint">
+                @if (t.assignee) {
+                  Only {{ t.assignee.name }} or a support lead can change this ticket. You can still add notes.
+                } @else {
+                  Pick the ticket up to change its status or priority.
+                }
+              </p>
+            }
+            @if (t.status === 'CLOSED') {
+              <p class="why faint">Closed tickets are kept for reference and can no longer be changed.</p>
+            }
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-body facts">
+            <h2 class="label">Customer</h2>
+            <p><strong>{{ t.customer.name }}</strong></p>
+            <p class="muted">{{ tierLabel[t.customer.tier] }}</p>
+            <p><a [href]="'mailto:' + t.customerEmail">{{ t.customerEmail }}</a></p>
+            <p><a routerLink="/tickets" [queryParams]="{ view: 'all', customer: t.customer.id }">All tickets from this customer</a></p>
+
+            <h2 class="label spaced">Dates</h2>
+            <dl>
+              <dt>Created</dt><dd class="num">{{ when(t.createdAt) }}</dd>
+              <dt>Last change</dt><dd class="num">{{ when(t.updatedAt) }}</dd>
+              @if (t.resolvedAt) {
+                <dt>Resolved</dt><dd class="num">{{ when(t.resolvedAt) }}</dd>
+              }
+            </dl>
+          </div>
+        </section>
+      </aside>
+    </div>
+  } @else if (notFound()) {
+    <div class="panel empty">
+      <strong>This ticket does not exist</strong>
+      It may have been typed wrong. <a routerLink="/tickets">Go back to the ticket list</a>.
+    </div>
+  } @else {
+    <div class="layout">
+      <p-skeleton height="420px" borderRadius="10px" />
+      <p-skeleton height="420px" borderRadius="10px" />
+    </div>
+  }
+</div>

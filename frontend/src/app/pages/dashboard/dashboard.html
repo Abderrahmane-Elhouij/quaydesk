@@ -1,0 +1,197 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Overview</h1>
+      <p class="lede">{{ today }}. Here is where the queue stands, {{ firstName() }}.</p>
+    </div>
+    <div class="actions">
+      @if (updatedAt()) {
+        <span class="faint updated">Updated {{ updatedAt() }}</span>
+      }
+      <p-button icon="pi pi-refresh" label="Refresh" severity="secondary" [outlined]="true" size="small"
+                [loading]="loading()" (onClick)="load()" />
+    </div>
+  </header>
+
+  @if (data(); as d) {
+    <!-- The queue: each number opens the matching ticket list -->
+    <nav class="queue panel" aria-label="Queue">
+      @for (cell of queue(); track cell.view) {
+        <a class="cell" [class]="cell.tone ? 'tone-' + cell.tone : ''" routerLink="/tickets" [queryParams]="{ view: cell.view }">
+          <span class="value num">{{ cell.value }}</span>
+          <span class="label">{{ cell.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="grid two">
+      <section class="panel trend">
+        <div class="panel-head">
+          <h2>Created and resolved, last 30 days</h2>
+          <span class="legend">
+            <span class="key created"></span>Created
+            <span class="key resolved"></span>Resolved
+          </span>
+        </div>
+        <div class="panel-body">
+          <div class="chart">
+            <p-chart type="bar" [data]="chartData()" [options]="chartOptions" height="100%" />
+          </div>
+          @if (pace(); as p) {
+            <p class="muted backlog">
+              On a working day the team receives about <strong class="num">{{ p.created }}</strong> tickets
+              and resolves about <strong class="num">{{ p.resolved }}</strong>.
+            </p>
+          }
+        </div>
+      </section>
+
+      @if (resolution(); as r) {
+        <section class="panel figures">
+          <div class="panel-head">
+            <h2>Resolution, last 30 days</h2>
+          </div>
+          <dl class="panel-body">
+            <div>
+              <dt>Resolved within target</dt>
+              <dd>
+                <span class="big num">{{ r.compliance ?? '–' }}<small>%</small></span>
+                @if (r.complianceDelta !== null) {
+                  <span class="delta" [class.good]="r.complianceDelta >= 0" [class.bad]="r.complianceDelta < 0">
+                    {{ signed(r.complianceDelta) }} pts on the previous 30 days
+                  </span>
+                }
+              </dd>
+            </div>
+            <div>
+              <dt>Median time to resolve</dt>
+              <dd>
+                <span class="big num">{{ r.median ?? '–' }}<small> h</small></span>
+                @if (r.medianDelta !== null) {
+                  <span class="delta" [class.good]="r.medianDelta <= 0" [class.bad]="r.medianDelta > 0">
+                    {{ signed(r.medianDelta) }} h on the previous 30 days
+                  </span>
+                }
+              </dd>
+            </div>
+            <div>
+              <dt>Tickets resolved</dt>
+              <dd>
+                <span class="big num">{{ r.resolved }}</span>
+                <span class="delta">{{ r.resolvedBefore }} in the 30 days before</span>
+              </dd>
+            </div>
+          </dl>
+        </section>
+      }
+    </div>
+
+    <div class="grid two">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Due next</h2>
+          <a class="hint" routerLink="/tickets" [queryParams]="{ view: 'open', sort: 'dueAt,asc' }">See all by due time</a>
+        </div>
+        @if (d.dueSoonest.length) {
+          <ul class="due-list">
+            @for (t of d.dueSoonest; track t.id) {
+              <li>
+                <a [routerLink]="['/tickets', t.id]">
+                  <span class="what">
+                    <span class="ref">{{ t.reference }}</span>
+                    <span class="subject">{{ t.subject }}</span>
+                    <span class="faint customer">{{ t.customer }}</span>
+                  </span>
+                  <qd-priority [priority]="t.priority" [showLabel]="false" />
+                  <qd-person [name]="t.assignee" [showName]="false" />
+                  <qd-sla [createdAt]="t.createdAt" [dueAt]="t.dueAt" [priority]="t.priority" [state]="t.slaState" />
+                </a>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="empty"><strong>Nothing open</strong>The queue is empty.</p>
+        }
+      </section>
+
+      <section class="panel mix">
+        <div class="panel-head">
+          <h2>Open tickets by priority</h2>
+          <span class="hint num">{{ priorityTotal() }} open</span>
+        </div>
+        <div class="panel-body">
+          <div class="stack" role="img" aria-label="Open tickets by priority">
+            @for (p of d.openByPriority; track p.key) {
+              <span [style.width.%]="pct(p.count, priorityTotal())" [style.background]="priorityColor[p.key]"></span>
+            }
+          </div>
+          <ul class="stack-legend">
+            @for (p of d.openByPriority; track p.key) {
+              <li>
+                <a routerLink="/tickets" [queryParams]="{ view: 'open', priority: p.key }">
+                  <qd-priority [priority]="p.key" />
+                  <span class="num">{{ p.count }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+
+          <h2 class="sub">By category</h2>
+          <ul class="bars">
+            @for (c of d.openByCategory; track c.key) {
+              <li>
+                <a routerLink="/tickets" [queryParams]="{ view: 'open', category: c.key }">
+                  <span class="name">{{ categoryLabel[c.key] }}</span>
+                  <span class="bar"><span [style.width.%]="pct(c.count, categoryMax())"></span></span>
+                  <span class="num count">{{ c.count }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel team">
+      <div class="panel-head">
+        <h2>Team workload</h2>
+        <span class="hint">Open tickets per person, with what they closed this week</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Person</th>
+            <th scope="col" class="w-bar">Open</th>
+            <th scope="col" class="right">Past deadline</th>
+            <th scope="col" class="right">Resolved, last 7 days</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (w of d.workload; track w.id) {
+            <tr>
+              <td>
+                <a routerLink="/tickets" [queryParams]="{ view: 'open', assignee: w.id }"><qd-person [name]="w.name" /></a>
+              </td>
+              <td class="w-bar">
+                <span class="load">
+                  <span class="bar"><span [style.width.%]="pct(w.open, workloadMax())"></span></span>
+                  <span class="num">{{ w.open }}</span>
+                </span>
+              </td>
+              <td class="right num" [class.overdue]="w.breached > 0">{{ w.breached }}</td>
+              <td class="right num">{{ w.resolved7d }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  } @else {
+    <div class="loading">
+      <p-skeleton height="96px" borderRadius="10px" />
+      <div class="grid two">
+        <p-skeleton height="320px" borderRadius="10px" />
+        <p-skeleton height="320px" borderRadius="10px" />
+      </div>
+    </div>
+  }
+</div>

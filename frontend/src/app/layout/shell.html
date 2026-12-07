@@ -1,0 +1,53 @@
+<div class="shell" [class.menu-open]="menuOpen()">
+  <aside class="rail">
+    <div class="rail-top">
+      <a routerLink="/overview" class="home" aria-label="Quaydesk overview"><qd-brand /></a>
+      <button type="button" class="menu-toggle" (click)="menuOpen.set(!menuOpen())"
+              [attr.aria-expanded]="menuOpen()" aria-controls="main-nav">
+        <i class="pi" [class.pi-bars]="!menuOpen()" [class.pi-times]="menuOpen()"></i>
+        <span class="sr-only">Menu</span>
+      </button>
+    </div>
+
+    <nav id="main-nav" aria-label="Main">
+      <ul>
+        @for (item of workNav; track item.path) {
+          <li>
+            <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+              <i [class]="item.icon" aria-hidden="true"></i>{{ item.label }}
+            </a>
+          </li>
+        }
+      </ul>
+
+      @if (isLead()) {
+        <p class="group">Lead tools</p>
+        <ul>
+          @for (item of leadNav; track item.path) {
+            <li>
+              <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+                <i [class]="item.icon" aria-hidden="true"></i>{{ item.label }}
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    </nav>
+
+    <div class="me">
+      <qd-person [name]="user()?.fullName" [showName]="false" />
+      <div class="who">
+        <strong>{{ user()?.fullName }}</strong>
+        <span>{{ roleLabel() }}</span>
+      </div>
+      <button type="button" class="sign-out" (click)="signOut()" title="Sign out">
+        <i class="pi pi-sign-out" aria-hidden="true"></i>
+        <span class="sr-only">Sign out</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>

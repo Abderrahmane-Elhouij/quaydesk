@@ -1,0 +1,16 @@
+subject,customer,priority,category,channel,created_at,assignee_email,description
+Shift reminders arrive after the shift starts,Juniper Event Hire,high,bug,email,,,Staff get the reminder text about ten minutes after their start time.
+Add a second site to our account,Sundial Physio,low,question,portal,,,We are opening a second clinic in March.
+Timesheet approval button greyed out,Copperleaf Catering,medium,bug,email,,priya@quaydesk.test,Only for the kitchen team. Other teams can approve.
+Holiday requests not showing for new starters,Fennick Studio,medium,bug,email,,,
+Export to payroll misses night shift allowance,Brightwell Logistics,urgent,integration,phone,,tomasz@quaydesk.test,Payroll runs on Friday. Night allowance column is empty for all staff.
+Can we rename job roles?,Lumen Yoga Collective,low,question,chat,,,
+Calendar feed shows cancelled shifts,Westbrook Family Clinics,medium,integration,email,,,Cancelled shifts still appear in staff phone calendars.
+Swap requests stuck in pending,Haverly Home Care,hgh,bug,portal,,,Coordinators can't approve swaps since this morning.
+Report of hours per client,Bayside Cafe,low,feature_request,email,,,We bill some clients per hour worked and need a report.
+Two-factor codes rejected,Quillon Legal,high,access,phone,,grace@quaydesk.test,Codes from the authenticator app are rejected for three partners.
+Bulk import of staff from spreadsheet,Greystone Facilities,medium,question,email,2031-01-15,,We are onboarding 140 cleaners in January.
+Shift reminders arrive after the shift starts,Juniper Event Hire,high,bug,email,,,Duplicate of the first row.
+Weekly hours email goes to old manager,Ashby Freight Partners,low,bug,email,2026-12-02 08:15,,
+,Marlow Print House,medium,question,email,,,
+Mobile app crashes when opening the rota,Cobalt Climbing Gym,high,bug,chat,,owen@quaydesk.test,Android only. Started after the latest app update.

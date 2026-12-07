@@ -1,0 +1,174 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Import tickets</h1>
+      <p class="lede">
+        Bring tickets over from a spreadsheet or another tool. Every row is checked first, and nothing is saved
+        until you confirm.
+      </p>
+    </div>
+  </header>
+
+  <ol class="steps" aria-label="Import steps">
+    @for (s of steps; track s.id; let i = $index) {
+      <li [class.current]="step() === s.id" [class.past]="stepIndex(step()) > i">
+        <span class="n num">{{ i + 1 }}</span>{{ s.label }}
+      </li>
+    }
+  </ol>
+
+  @switch (step()) {
+    @case ('choose') {
+      <div class="choose">
+        <section class="panel">
+          <div class="panel-body">
+            <label class="drop" [class.dragging]="dragging()" (dragover)="onDragOver($event)"
+                   (dragleave)="dragging.set(false)" (drop)="onDrop($event)">
+              <input type="file" accept=".csv,text/csv" (change)="onPick($event)" [disabled]="busy()" />
+              <i class="pi pi-file-import" aria-hidden="true"></i>
+              @if (busy()) {
+                <strong>Checking {{ file()?.name }}…</strong>
+              } @else {
+                <strong>Drop a CSV file here, or click to choose one</strong>
+                <span class="muted">UTF-8, comma separated, up to 2,000 rows and 2 MB</span>
+              }
+            </label>
+            @if (fileError()) {
+              <p-message severity="error" styleClass="file-error">{{ fileError() }}</p-message>
+            }
+          </div>
+        </section>
+
+        <section class="panel columns">
+          <div class="panel-head">
+            <h2>Columns</h2>
+            <button type="button" class="link-button hint" (click)="downloadTemplate()">Download the template</button>
+          </div>
+          <div class="panel-body">
+            <p class="muted">The first row must hold the column names. Their order does not matter.</p>
+            <dl>
+              @for (c of columns; track c.name) {
+                <div>
+                  <dt><code>{{ c.name }}</code>@if (c.required) {<span class="req">required</span>}</dt>
+                  <dd class="muted">{{ c.note }}</dd>
+                </div>
+              }
+            </dl>
+          </div>
+        </section>
+      </div>
+    }
+
+    @case ('review') {
+      @if (report(); as r) {
+        <section class="panel verdict">
+          <div class="panel-body">
+            <div class="counts">
+              <p class="file"><i class="pi pi-file" aria-hidden="true"></i>{{ r.fileName }}</p>
+              <p class="line">
+                <span class="num">{{ summary() }}</span>
+                <span class="ok num">{{ plural(r.validRows, 'row') }} ready to import</span>
+                @if (r.invalidRows) {
+                  <span class="bad num">{{ plural(r.invalidRows, 'row') }} need fixing</span>
+                }
+              </p>
+            </div>
+            <div class="actions">
+              <p-button label="Choose another file" severity="secondary" [outlined]="true" (onClick)="startOver()" />
+              <p-button [label]="'Import ' + plural(r.validRows, 'ticket')" icon="pi pi-check"
+                        [disabled]="r.validRows === 0" [loading]="busy()" (onClick)="runImport()" />
+            </div>
+          </div>
+          @if (r.invalidRows && r.validRows) {
+            <p class="skip-note muted">Rows with problems are skipped. Fix them in the file and import it again later.</p>
+          }
+        </section>
+
+        @if (r.errors.length) {
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Problems found</h2>
+              @if (r.errorsTruncated) {
+                <span class="hint">Showing the first {{ r.errors.length }}</span>
+              }
+            </div>
+            <p-table [value]="r.errors" styleClass="report" [tableStyle]="{ 'min-width': '640px' }">
+              <ng-template #header>
+                <tr>
+                  <th scope="col" class="w-row">Row</th>
+                  <th scope="col" class="w-col">Column</th>
+                  <th scope="col">Value in the file</th>
+                  <th scope="col">What to change</th>
+                </tr>
+              </ng-template>
+              <ng-template #body let-e>
+                <tr>
+                  <td class="num">{{ e.row }}</td>
+                  <td><code>{{ e.column }}</code></td>
+                  <td>
+                    @if (e.value) { <span class="value">{{ e.value }}</span> } @else { <span class="faint">empty</span> }
+                  </td>
+                  <td>{{ e.message }}</td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </section>
+        }
+
+        @if (r.preview.length) {
+          <section class="panel">
+            <div class="panel-head">
+              <h2>First rows that will be imported</h2>
+            </div>
+            <p-table [value]="r.preview" styleClass="report" [tableStyle]="{ 'min-width': '640px' }">
+              <ng-template #header>
+                <tr>
+                  <th scope="col" class="w-row">Row</th>
+                  <th scope="col">Subject</th>
+                  <th scope="col">Customer</th>
+                  <th scope="col">Priority</th>
+                  <th scope="col">Category</th>
+                  <th scope="col">Assignee</th>
+                </tr>
+              </ng-template>
+              <ng-template #body let-p>
+                <tr>
+                  <td class="num">{{ p.row }}</td>
+                  <td>{{ p.subject }}</td>
+                  <td>{{ p.customer }}</td>
+                  <td><qd-priority [priority]="p.priority" /></td>
+                  <td>{{ category(p.category) }}</td>
+                  <td>{{ p.assignee ?? '' }}</td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </section>
+        }
+      }
+    }
+
+    @case ('done') {
+      @if (report(); as r) {
+        <section class="panel done">
+          <div class="panel-body">
+            <i class="pi pi-check-circle" aria-hidden="true"></i>
+            <div>
+              <h2>Imported {{ plural(r.imported ?? 0, 'ticket') }} from {{ r.fileName }}</h2>
+              <p class="muted">
+                @if (r.invalidRows) {
+                  {{ plural(r.invalidRows, 'row') }} with problems {{ r.invalidRows === 1 ? 'was' : 'were' }} skipped.
+                }
+                Imported tickets start in the queue. Ones that are already past their deadline are flagged by the
+                SLA monitor on its next run.
+              </p>
+              <div class="actions">
+                <p-button label="Open the ticket list" (onClick)="openTickets()" />
+                <p-button label="Import another file" severity="secondary" [outlined]="true" (onClick)="startOver()" />
+              </div>
+            </div>
+          </div>
+        </section>
+      }
+    }
+  }
+</div>

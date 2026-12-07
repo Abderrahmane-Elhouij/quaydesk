@@ -1,0 +1,93 @@
+.jobs {
+  margin-bottom: 16px;
+}
+
+.job {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: center;
+  padding: 18px 20px;
+
+  & + & {
+    border-top: 1px solid var(--qd-line-soft);
+  }
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .about p {
+    margin-top: 2px;
+    max-width: 62ch;
+  }
+
+  .when {
+    display: flex;
+    gap: 16px;
+    margin-top: 8px !important;
+    font-size: var(--qd-text-sm);
+    font-weight: 600;
+
+    i {
+      margin-right: 6px;
+      color: var(--qd-harbor);
+    }
+  }
+}
+
+.last {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+
+  .msg {
+    font-size: var(--qd-text-sm);
+  }
+
+  .small {
+    font-size: var(--qd-text-sm);
+  }
+}
+
+.result {
+  display: inline-block;
+  padding: 1px 9px;
+  border-radius: 999px;
+  font-size: var(--qd-text-xs);
+  font-weight: 650;
+
+  &.r-succeeded {
+    background: var(--qd-ok-soft);
+    color: var(--qd-ok);
+  }
+
+  &.r-failed {
+    background: var(--qd-bad-soft);
+    color: var(--qd-bad);
+  }
+
+  &.r-skipped,
+  &.r-running {
+    background: var(--qd-warn-soft);
+    color: var(--qd-warn);
+  }
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.right {
+  text-align: right;
+}
+
+:host ::ng-deep .runs {
+  margin-top: 8px;
+
+  .p-datatable-tbody > tr > td {
+    border-color: var(--qd-line-soft);
+    font-size: var(--qd-text-sm);
+  }
+}

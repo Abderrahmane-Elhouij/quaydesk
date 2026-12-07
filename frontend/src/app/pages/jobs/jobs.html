@@ -1,0 +1,73 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Background jobs</h1>
+      <p class="lede">
+        These run on the server on a schedule. Each run takes a database lock first, so when the API runs on
+        several instances a job still runs only once.
+      </p>
+    </div>
+  </header>
+
+  <section class="panel jobs">
+    @for (job of jobs(); track job.name) {
+      <article class="job">
+        <div class="about">
+          <h2>{{ job.title }}</h2>
+          <p class="muted">{{ job.description }}</p>
+          <p class="when">
+            <span><i class="pi pi-calendar" aria-hidden="true"></i>{{ schedule(job.cron) }}</span>
+            @if (job.nextRunAt) {
+              <span class="faint">Next run {{ inFuture(job.nextRunAt) }}</span>
+            }
+          </p>
+        </div>
+        <div class="last">
+          @if (job.lastRun; as run) {
+            <span class="result" [class]="'r-' + run.status.toLowerCase()">{{ result(run.status) }}</span>
+            <span class="msg">{{ run.message }}</span>
+            <span class="faint small">{{ ago(run.startedAt) }}</span>
+          } @else {
+            <span class="faint">Has not run yet</span>
+          }
+        </div>
+        <p-button label="Run now" icon="pi pi-play" size="small" severity="secondary" [outlined]="true"
+                  [loading]="running() === job.name" [disabled]="running() !== null && running() !== job.name"
+                  (onClick)="runNow(job)" />
+      </article>
+    }
+  </section>
+
+  <section class="panel history">
+    <div class="panel-head">
+      <h2>Run history</h2>
+      <span class="hint num">{{ totalRuns() }} runs</span>
+    </div>
+    <p-table [value]="runs()" [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="onPage($event)"
+             [paginator]="true" [alwaysShowPaginator]="false" [rows]="pageSize" [totalRecords]="totalRuns()" [first]="page() * pageSize"
+             [loading]="loadingRuns()" styleClass="runs" [tableStyle]="{ 'min-width': '860px' }">
+      <ng-template #header>
+        <tr>
+          <th scope="col">Job</th>
+          <th scope="col">Started</th>
+          <th scope="col">How</th>
+          <th scope="col">Result</th>
+          <th scope="col" class="right">Items</th>
+          <th scope="col" class="right">Took</th>
+          <th scope="col">Message</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-r>
+        <tr>
+          <td class="strong">{{ title(r.job) }}</td>
+          <td class="num">{{ when(r.startedAt) }}</td>
+          <td>{{ trigger(r.trigger) }}@if (r.triggeredBy) {<span class="faint">, {{ r.triggeredBy }}</span>}</td>
+          <td><span class="result" [class]="'r-' + r.status.toLowerCase()">{{ result(r.status) }}</span></td>
+          <td class="right num">{{ r.processed }}</td>
+          <td class="right num muted">{{ duration(r.durationMs) }}</td>
+          <td class="muted">{{ r.message }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </section>
+</div>

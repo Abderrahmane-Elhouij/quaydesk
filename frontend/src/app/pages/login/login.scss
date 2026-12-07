@@ -1,0 +1,114 @@
+.login {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+}
+
+.sheet {
+  width: 100%;
+  max-width: 420px;
+  background: var(--qd-paper);
+  border: 1px solid var(--qd-line);
+  border-radius: 14px;
+  padding: 32px 32px 28px;
+}
+
+h1 {
+  margin-top: 28px;
+}
+
+.intro {
+  margin-top: 6px;
+}
+
+:host ::ng-deep .notice {
+  margin-top: 16px;
+}
+
+form {
+  display: grid;
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+
+  label {
+    font-weight: 600;
+    font-size: var(--qd-text-sm);
+  }
+}
+
+.demo {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--qd-line-soft);
+
+  h2 {
+    font-size: var(--qd-text-md);
+  }
+
+  p {
+    margin-top: 4px;
+    font-size: var(--qd-text-sm);
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 14px 0 0;
+    display: grid;
+    gap: 8px;
+  }
+
+  button {
+    width: 100%;
+    display: grid;
+    gap: 2px;
+    text-align: left;
+    padding: 10px 12px;
+    border: 1px solid var(--qd-line);
+    border-radius: var(--qd-radius-control);
+    background: var(--qd-paper);
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      border-color: var(--qd-harbor);
+      background: var(--qd-harbor-soft);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+  }
+
+  .who {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+
+    span {
+      font-size: var(--qd-text-sm);
+      color: var(--qd-harbor);
+      font-weight: 600;
+    }
+  }
+
+  .note {
+    font-size: var(--qd-text-sm);
+    color: var(--qd-ink-muted);
+  }
+}
+
+.footnote {
+  margin-top: 18px;
+  font-size: var(--qd-text-sm);
+}

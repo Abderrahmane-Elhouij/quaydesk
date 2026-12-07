@@ -1,0 +1,116 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Tickets</h1>
+      <p class="lede">Filter the queue, sort by deadline, open a ticket to work on it.</p>
+    </div>
+    <div class="actions">
+      <p-button label="Export CSV" icon="pi pi-download" severity="secondary" [outlined]="true"
+                [loading]="exporting()" (onClick)="export()" pTooltip="Downloads the current list, up to 5,000 rows"
+                tooltipPosition="bottom" />
+      <p-button label="New ticket" icon="pi pi-plus" (onClick)="creating.set(true)" />
+    </div>
+  </header>
+
+  <div class="views" role="tablist" aria-label="Saved views">
+    @for (v of views; track v.id) {
+      <button type="button" role="tab" [attr.aria-selected]="state().view === v.id" [class.on]="state().view === v.id"
+              (click)="setView(v.id)">
+        {{ v.label }}
+      </button>
+    }
+  </div>
+
+  <section class="panel list">
+    <div class="filters">
+      <p-iconfield class="search">
+        <p-inputicon styleClass="pi pi-search" />
+        <input pInputText type="search" [(ngModel)]="search" (ngModelChange)="onSearch($event)"
+               placeholder="Search, or jump to QD-1234" aria-label="Search tickets" />
+      </p-iconfield>
+
+      @if (showStatusFilter()) {
+        <p-multiselect [options]="statusOptions" optionLabel="label" optionValue="value" placeholder="Status"
+                       [ngModel]="state().status" (ngModelChange)="update({ status: $event })"
+                       [showHeader]="false" display="chip" [maxSelectedLabels]="2" selectedItemsLabel="{0} statuses"
+                       ariaLabel="Status" />
+      }
+      <p-multiselect [options]="priorityOptions" optionLabel="label" optionValue="value" placeholder="Priority"
+                     [ngModel]="state().priority" (ngModelChange)="update({ priority: $event })"
+                     [showHeader]="false" [maxSelectedLabels]="2" selectedItemsLabel="{0} priorities" ariaLabel="Priority" />
+      <p-multiselect [options]="categoryOptions" optionLabel="label" optionValue="value" placeholder="Category"
+                     [ngModel]="state().category" (ngModelChange)="update({ category: $event })"
+                     [showHeader]="false" [maxSelectedLabels]="1" selectedItemsLabel="{0} categories" ariaLabel="Category" />
+      <p-select [options]="lookups.customers()" optionLabel="name" optionValue="id" placeholder="Customer"
+                [ngModel]="state().customer" (ngModelChange)="update({ customer: $event ?? undefined })"
+                [filter]="true" filterBy="name" [showClear]="true" ariaLabel="Customer" />
+      @if (showAssigneeFilter()) {
+        <p-select [options]="peopleOptions()" optionLabel="label" optionValue="id" placeholder="Assignee"
+                  [ngModel]="state().assignee" (ngModelChange)="update({ assignee: $event ?? undefined })"
+                  [filter]="true" filterBy="label" [showClear]="true" ariaLabel="Assignee" />
+      }
+      <p-datepicker [(ngModel)]="range" (ngModelChange)="onRange()" selectionMode="range" [readonlyInput]="true"
+                    placeholder="Created between" dateFormat="d M" [showClear]="true" [maxDate]="today"
+                    ariaLabel="Created between" />
+    </div>
+
+    <div class="result-line">
+      <span class="num">{{ summary() }}</span>
+      @if (hasFilters()) {
+        <button type="button" class="link-button" (click)="clearFilters()">Clear filters</button>
+      }
+    </div>
+
+    <p-table [value]="rows()" [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="onLazy($event)"
+             [paginator]="true" [rows]="state().size" [first]="first()" [totalRecords]="total()"
+             [rowsPerPageOptions]="sizes" [loading]="loading()" [sortField]="sortField()" [sortOrder]="sortOrder()"
+             [showCurrentPageReport]="true" currentPageReportTemplate="{first}–{last} of {totalRecords}"
+             dataKey="id" [rowHover]="true" styleClass="tickets-table" [tableStyle]="{ 'min-width': '980px' }">
+      <ng-template #header>
+        <tr>
+          <th scope="col">Ticket</th>
+          <th scope="col" pSortableColumn="priority" class="w-priority">Priority <p-sortIcon field="priority" /></th>
+          <th scope="col" class="w-status">Status</th>
+          <th scope="col" class="w-person">Assignee</th>
+          <th scope="col" pSortableColumn="dueAt" class="w-sla">Deadline <p-sortIcon field="dueAt" /></th>
+          <th scope="col" pSortableColumn="createdAt" class="w-created">Created <p-sortIcon field="createdAt" /></th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-t>
+        <tr class="row" (click)="open(t)">
+          <td>
+            <div class="ticket">
+              <span class="ref">{{ t.reference }}</span>
+              <a [routerLink]="['/tickets', t.id]" class="subject" (click)="$event.stopPropagation()">{{ t.subject }}</a>
+              <span class="customer">{{ t.customer.name }}</span>
+            </div>
+          </td>
+          <td><qd-priority [priority]="t.priority" /></td>
+          <td><qd-status [status]="t.status" /></td>
+          <td><qd-person [name]="t.assignee?.name" /></td>
+          <td>
+            <qd-sla [createdAt]="t.createdAt" [dueAt]="t.dueAt" [resolvedAt]="t.resolvedAt" [priority]="t.priority"
+                    [state]="t.slaState" />
+          </td>
+          <td class="muted num"><span [title]="full(t.createdAt)">{{ relative(t.createdAt) }}</span></td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="6">
+            <div class="empty">
+              <strong>No tickets match</strong>
+              @if (hasFilters()) {
+                Try fewer filters, or <button type="button" class="link-button" (click)="clearFilters()">clear them all</button>.
+              } @else {
+                Nothing in this view right now.
+              }
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </section>
+</div>
+
+<qd-new-ticket [(visible)]="creating" (created)="opened($event)" />
