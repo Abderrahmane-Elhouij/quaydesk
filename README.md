@@ -7,6 +7,9 @@ It is a portfolio project: a complete, runnable example of a Spring Boot + Angul
 with authentication, role-based rules, server-side tables, a CSV import, scheduled jobs and tests against a
 real database. All companies, people and tickets in it are invented.
 
+**Live demo: https://quaydesk.onrender.com** (sign in with one of the demo buttons). It runs on a free
+instance that sleeps when nobody uses it, so the first visit after a quiet spell takes about two minutes.
+
 ![Overview](docs/screenshots/01-overview.png)
 
 ## Run it
